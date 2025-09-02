@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch: # allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
   build:
@@ -34,20 +34,19 @@ jobs:
           cd android
           ./gradlew assembleDebug
 
-      - name: 📤 Upload APK
-        uses: actions/upload-artifact@v3
+      - name: 📤 Upload Debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: sunduk-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      # Optional: Build AAB (Play Store bundle)
       - name: 🏗️ Build Release AAB
         run: |
           cd android
           ./gradlew bundleRelease
 
-      - name: 📤 Upload AAB
-        uses: actions/upload-artifact@v3
+      - name: 📤 Upload Release AAB
+        uses: actions/upload-artifact@v4
         with:
           name: sunduk-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
