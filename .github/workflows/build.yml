@@ -1,0 +1,53 @@
+name: React Native Build APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # allows manual trigger from GitHub UI
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v3
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: 📦 Install dependencies
+        run: |
+          npm install
+          cd android
+          ./gradlew clean
+          cd ..
+
+      - name: 📱 Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: 🏗️ Build Debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: 📤 Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: sunduk-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Optional: Build AAB (Play Store bundle)
+      - name: 🏗️ Build Release AAB
+        run: |
+          cd android
+          ./gradlew bundleRelease
+
+      - name: 📤 Upload AAB
+        uses: actions/upload-artifact@v3
+        with:
+          name: sunduk-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
